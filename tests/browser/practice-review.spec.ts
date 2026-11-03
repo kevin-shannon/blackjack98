@@ -134,7 +134,7 @@ for (const mode of modes) {
     await page.getByRole('button', { name: 'Game Menu', exact: true }).click();
     await page.clock.fastForward(60000);
     await page
-      .getByRole('button', { name: 'RESUME GAME', exact: true })
+      .getByRole('button', { name: 'Resume game', exact: true })
       .click();
     await expect(review).toBeVisible();
     await expect(

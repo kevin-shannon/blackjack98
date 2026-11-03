@@ -19,6 +19,12 @@ export const trainingModes = [
     category: 'train',
   },
   {
+    id: 'bet-sizing',
+    title: 'BET SIZING',
+    description: 'Build a practical bet ramp for your count and bankroll',
+    category: 'train',
+  },
+  {
     id: 'free-play',
     title: 'FREE PLAY',
     description: 'Build a bankroll at your own pace with what you’ve learned',

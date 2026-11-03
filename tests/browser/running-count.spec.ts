@@ -154,9 +154,9 @@ test('keeps one resume option, clears the count session on switching modes, and 
   await input.press('Enter');
   await page.getByRole('button', { name: 'Game Menu', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'RESUME GAME', exact: true }),
+    page.getByRole('button', { name: 'Resume game', exact: true }),
   ).toHaveCount(1);
-  await page.getByRole('button', { name: 'RESUME GAME', exact: true }).click();
+  await page.getByRole('button', { name: 'Resume game', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Incorrect', exact: true }),
   ).toBeVisible();

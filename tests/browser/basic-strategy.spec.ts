@@ -187,14 +187,16 @@ test('changing table rules mid-run resets Basic Strategy accuracy, streaks, and 
   ).toHaveText('Tricky');
 });
 
-test('keeps one resume button and starts fresh when switching between Free Play and Basic Strategy', async ({
+test('keeps one resume control and starts fresh when switching between Free Play and Basic Strategy', async ({
   page,
 }) => {
   await page.addInitScript(() => {
     Math.random = () => 0.4;
   });
   await page.goto('/');
-  await expect(page.getByRole('button', { name: /^RESUME / })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Resume game', exact: true }),
+  ).toHaveCount(0);
   await page.getByRole('button', { name: /^FREE PLAY / }).click();
   await page.getByRole('button', { name: 'START FREE PLAY' }).click();
   const freshStats = await page.locator('.session-stats').innerText();
@@ -216,15 +218,19 @@ test('keeps one resume button and starts fresh when switching between Free Play 
   await page.getByRole('button', { name: 'START BASIC STRATEGY' }).click();
   await page.getByRole('button', { name: 'Split', exact: true }).click();
   await page.getByRole('button', { name: 'Game Menu', exact: true }).click();
-  await expect(page.getByRole('button', { name: /^RESUME / })).toHaveCount(1);
-  await page.getByRole('button', { name: 'RESUME GAME', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Resume game', exact: true }),
+  ).toHaveCount(1);
+  await page.getByRole('button', { name: 'Resume game', exact: true }).click();
   await expect(page.getByLabel('Basic Strategy accuracy')).toContainText(
     '100.0%',
   );
   await page.getByRole('button', { name: 'Game Menu', exact: true }).click();
   await page.getByRole('button', { name: /^FREE PLAY / }).click();
   await page.getByRole('button', { name: 'BACK' }).click();
-  await expect(page.getByRole('button', { name: /^RESUME / })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Resume game', exact: true }),
+  ).toHaveCount(0);
   await page.getByRole('button', { name: /^FREE PLAY / }).click();
   await page.getByRole('button', { name: 'START FREE PLAY' }).click();
   await expect(page.locator('.session-stats')).toHaveText(freshStats);

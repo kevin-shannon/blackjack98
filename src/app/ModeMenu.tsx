@@ -1,5 +1,4 @@
 import { Dialog } from '../shared/ui/Dialog';
-import { ActionButton } from '../shared/ui/ActionButton';
 import { trainingModes } from './trainingModes';
 import { useModeNavigation } from './ModeNavigation';
 import playIcon from '../assets/play.png';
@@ -7,12 +6,38 @@ import smileyIcon from '../assets/smiley.png';
 
 export function ModeMenu() {
   const { selectMode, resumeGame, canResume } = useModeNavigation();
+  const resumable = canResume();
   return (
     <Dialog
       title="Blackjack 98 — Main Menu"
-      className="menu-modal"
+      className={`menu-modal${resumable ? ' menu-resumable' : ''}`}
       initialFocus="dialog"
+      onCancel={resumable ? resumeGame : undefined}
     >
+      {resumable && (
+        <button
+          type="button"
+          className="menu-close"
+          aria-label="Resume game"
+          title="Close menu and resume game"
+          onClick={resumeGame}
+        >
+          <svg
+            width="10"
+            height="10"
+            viewBox="0 0 10 10"
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 1l8 8M9 1L1 9"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+          </svg>
+        </button>
+      )}
       <div className="menu-welcome">
         <h2>Welcome to Blackjack 98!</h2>
         <p>
@@ -61,13 +86,6 @@ export function ModeMenu() {
             ))}
         </section>
       ))}
-      <div className="menu-utilities">
-        {canResume() && (
-          <ActionButton className="primary wide" onClick={resumeGame}>
-            RESUME GAME
-          </ActionButton>
-        )}
-      </div>
     </Dialog>
   );
 }

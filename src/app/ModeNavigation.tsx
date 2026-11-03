@@ -15,12 +15,15 @@ import { createDeviationTrainer } from '../features/deviations/model/createDevia
 import type { DeviationTrainer } from '../features/deviations/model/createDeviationTrainer';
 import { createRunningCountTrainer } from '../features/running-count/model/createRunningCountTrainer';
 import type { RunningCountTrainer } from '../features/running-count/model/createRunningCountTrainer';
+import { createBetSizingTrainer } from '../features/bet-sizing/model/createBetSizingTrainer';
+import type { BetSizingTrainer } from '../features/bet-sizing/model/createBetSizingTrainer';
 
 interface Navigation {
   activeMode: TrainingModeId;
   trainer: StrategyTrainer;
   deviationTrainer: DeviationTrainer;
   countTrainer: RunningCountTrainer;
+  betTrainer: BetSizingTrainer;
   selectMode: (mode: TrainingModeId) => void;
   resumeGame: () => void;
   canResume: () => boolean;
@@ -32,6 +35,7 @@ export function ModeNavigationProvider({ children }: { children: ReactNode }) {
   const [trainer] = useState(() => createStrategyTrainer());
   const [deviationTrainer] = useState(() => createDeviationTrainer());
   const [countTrainer] = useState(() => createRunningCountTrainer());
+  const [betTrainer] = useState(() => createBetSizingTrainer());
   const [activeMode, setActiveMode] = useState<TrainingModeId>('free-play');
   useEffect(() => trainer.connect(), [trainer]);
   useEffect(() => deviationTrainer.connect(), [deviationTrainer]);
@@ -42,6 +46,7 @@ export function ModeNavigationProvider({ children }: { children: ReactNode }) {
         if (activeMode === 'free-play') game.discardSession();
         else if (activeMode === 'basic-strategy') trainer.discardSession();
         else if (activeMode === 'running-count') countTrainer.discardSession();
+        else if (activeMode === 'bet-sizing') betTrainer.discardSession();
         else deviationTrainer.discardSession();
       }
       game.openPanel('menu');
@@ -51,23 +56,26 @@ export function ModeNavigationProvider({ children }: { children: ReactNode }) {
       if (mode === 'free-play') game.configureFreePlay();
       else if (mode === 'basic-strategy') trainer.configure();
       else if (mode === 'running-count') countTrainer.configure();
+      else if (mode === 'bet-sizing') betTrainer.configure();
       else deviationTrainer.configure();
       setActiveMode(mode);
     },
-    [activeMode, game, trainer, deviationTrainer, countTrainer],
+    [activeMode, game, trainer, deviationTrainer, countTrainer, betTrainer],
   );
   const resumeGame = useCallback(() => {
     if (activeMode === 'free-play') game.closePanel();
     else if (activeMode === 'basic-strategy') trainer.activate();
     else if (activeMode === 'running-count') countTrainer.activate();
+    else if (activeMode === 'bet-sizing') betTrainer.activate();
     else deviationTrainer.activate();
-  }, [activeMode, game, trainer, deviationTrainer, countTrainer]);
+  }, [activeMode, game, trainer, deviationTrainer, countTrainer, betTrainer]);
   const value = useMemo(
     () => ({
       activeMode,
       trainer,
       deviationTrainer,
       countTrainer,
+      betTrainer,
       selectMode,
       resumeGame,
       canResume: () =>
@@ -77,13 +85,16 @@ export function ModeNavigationProvider({ children }: { children: ReactNode }) {
             ? trainer.getSnapshot().state.started
             : activeMode === 'running-count'
               ? countTrainer.getSnapshot().state.started
-              : deviationTrainer.getSnapshot().state.started,
+              : activeMode === 'bet-sizing'
+                ? betTrainer.getSnapshot().started
+                : deviationTrainer.getSnapshot().state.started,
     }),
     [
       activeMode,
       trainer,
       deviationTrainer,
       countTrainer,
+      betTrainer,
       selectMode,
       resumeGame,
       game,

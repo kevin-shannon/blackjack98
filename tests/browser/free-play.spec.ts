@@ -266,7 +266,7 @@ test('supports keyboard menus and traps dialog focus', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveAccessibleName(
     'Blackjack 98 — Main Menu',
   );
-  await page.getByRole('button', { name: 'RESUME GAME' }).click();
+  await page.getByRole('button', { name: 'Resume game' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 test('fits narrow screens and scrolls setup while keeping start accessible', async ({

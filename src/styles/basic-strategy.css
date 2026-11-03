@@ -23,11 +23,36 @@
   height: 16px;
   image-rendering: pixelated;
 }
-.menu-utilities .action-btn + .action-btn {
-  margin-top: 8px;
+.menu-modal.menu-resumable::before {
+  padding-right: 32px;
 }
-.menu-modal .menu-utilities:not(:empty) {
-  margin-top: 16px;
+.menu-close {
+  position: absolute;
+  z-index: 5;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  border-radius: 0;
+  background: #c00000;
+  color: #fff;
+  box-shadow: inset -1px -1px #800000;
+}
+.menu-close:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -4px;
+}
+.menu-close:active {
+  border-color: #404040 #fff #fff #404040;
+  box-shadow: inset 1px 1px #800000;
+}
+.menu-close:active svg {
+  transform: translate(1px, 1px);
 }
 .strategy-table-meta {
   display: flex;

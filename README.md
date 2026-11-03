@@ -121,6 +121,10 @@ Dialogs now retain React-controlled fields while sliders move, keep keyboard foc
 
 Rules and Options dialogs keep edits pending until OK or Apply. OK saves and closes; Apply saves and stays open; Cancel (or Escape) discards edits since the last Apply. Apply is disabled when nothing has changed. Applying rule changes retains each mode's existing session-reset behavior.
 
+## Bet Sizing
+
+Train → Bet Sizing builds an estimated Hi-Lo bet ramp from table rules, bankroll, Kelly fraction, chip increments, and one or two betting spots. Spread caps are optional and off by default. Bets round down to practical chips; click a true count for its calculation or use Practice to answer without seeing the ramp. Change the live bankroll to compare current-bankroll resizing with a fixed starting-bankroll ramp. Settings and accuracy are independent of the other modes. The [Bet Sizing reference](docs/bet-sizing.md) documents the teaching approximations, affordability reserve, and session behavior; this is not a simulator-calibrated optimal ramp.
+
 ## Basic Strategy
 
 Choose Basic Strategy from the main menu, set DAS, H17, late surrender, difficulty, and optional timed hands, then start. Every question deals two player cards and one dealer upcard. One action is graded immediately and the correct action is highlighted. Correct answers advance after 1.1 seconds. Mistakes and timeouts open a small explanation window and wait for Next hand. No hand plays out.
@@ -133,7 +137,7 @@ Hand type offers Hard, Soft, Pairs, and All (default) in setup and Options. Pair
 
 Grading uses standard total-dependent multi-deck strategy with dealer peek, doubling on any first two cards, and the selected rules, based on [Michael Shackleford's strategy reference](https://wizardofodds.com/games/blackjack/strategy/4-decks/). Deck composition and card-count deviations are not used. The Tricky pool is derived from the grading function in `model/difficultHands.ts` and follows changes to table rules.
 
-Accuracy is correct answers divided by all attempts. Timeouts count as incorrect. Streaks, misses, and timeout counts are recorded only in this mode's `BasicStrategyStats`; Free Play keeps its own `FreePlayStats` with net return, rounds, and hand outcomes. The menu has a single Resume Game button for the current run. Opening menus pauses the trainer's decision and feedback clocks. Selecting a different mode discards the previous session, cancels pending timers or dealing, and clears its counters. Returning to that mode starts fresh; saved options remain available. Statistics remain in memory until page reload; no account or server persistence is added.
+Accuracy is correct answers divided by all attempts. Timeouts count as incorrect. Streaks, misses, and timeout counts are recorded only in this mode's `BasicStrategyStats`; Free Play keeps its own `FreePlayStats` with net return, rounds, and hand outcomes. The main menu has a red title-bar X to close it and resume the current run; it appears only when a session is available. Escape also resumes the current run. Opening menus pauses the trainer's decision and feedback clocks. Selecting a different mode discards the previous session, cancels pending timers or dealing, and clears its counters. Returning to that mode starts fresh; saved options remain available. Statistics remain in memory until page reload; no account or server persistence is added.
 
 Basic Strategy mistake and timeout explanations include Show strategy chart. It opens a Windows-style reference window for the current hard, soft, or pair hand, highlights the hand/upcard cell, and uses the same rule-dependent recommendations as grading. Chart headers stay visible while scrolling on phones; closing returns to the same review without advancing or changing accuracy. Deviations does not include this chart.
 

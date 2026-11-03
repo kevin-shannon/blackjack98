@@ -161,8 +161,10 @@ test('resumes only the current drill and wipes sessions on mode switches while k
   const review = page.getByRole('region', { name: 'Explanation', exact: true });
   await expect(review).toBeVisible();
   await page.getByRole('button', { name: 'Game Menu', exact: true }).click();
-  await expect(page.getByRole('button', { name: /^RESUME / })).toHaveCount(1);
-  await page.getByRole('button', { name: 'RESUME GAME', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Resume game', exact: true }),
+  ).toHaveCount(1);
+  await page.getByRole('button', { name: 'Resume game', exact: true }).click();
   await expect(review).toBeVisible();
   await expect(page.locator('.strategy-session-stats')).toContainText(
     'CORRECT 0 / 1',
