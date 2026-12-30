@@ -4,13 +4,36 @@ import { DEFAULT_BET_SETTINGS } from './settings';
 
 function setup() {
   const repository = {
-    load: () => structuredClone(DEFAULT_BET_SETTINGS),
+    load: () => ({
+      ...DEFAULT_BET_SETTINGS,
+      options: {
+        ...DEFAULT_BET_SETTINGS.options,
+        risk: { mode: 'manual' as const, gamma: 2 },
+      },
+    }),
     save: vi.fn(),
   };
   return { repository, trainer: createBetSizingTrainer(repository) };
 }
 
 describe('Bet Sizing session', () => {
+  it('saves only the accepted risk profile before setup finishes', () => {
+    const { trainer, repository } = setup();
+    trainer.configure();
+    trainer.updateRule('decks', 2);
+    const risk = { mode: 'survey' as const, guaranteed: 0.75, multiplier: 0.5 };
+    trainer.saveSetupProfile(risk);
+    expect(repository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rules: expect.objectContaining({ decks: 6 }),
+        options: expect.objectContaining({ risk }),
+      }),
+    );
+    expect(trainer.getSnapshot().draft?.rules.decks).toBe(2);
+    trainer.backToMenu();
+    trainer.configure();
+    expect(trainer.getSnapshot().draft?.options.risk).toEqual(risk);
+  });
   it('keeps setting drafts separate and applies them without losing the live bankroll', () => {
     const { trainer, repository } = setup();
     trainer.configure();

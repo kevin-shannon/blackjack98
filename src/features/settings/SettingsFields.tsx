@@ -59,7 +59,7 @@ export function Checkbox({
 }: {
   label: string;
   checked: boolean;
-  description: string;
+  description?: string;
   frequency?: string;
   onChange: (value: boolean) => void;
 }) {
@@ -75,7 +75,7 @@ export function Checkbox({
           {label}
           {frequency && <span className="rule-frequency">{frequency}</span>}
         </strong>
-        <small>{description}</small>
+        {description && <small>{description}</small>}
       </span>
     </label>
   );

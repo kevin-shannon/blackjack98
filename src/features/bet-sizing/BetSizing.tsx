@@ -1,3 +1,4 @@
+import { SessionSummary } from './components/SessionFields';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useModeNavigation } from '../../app/ModeNavigation';
 import { GameWindow } from '../../shared/ui/GameWindow';
@@ -9,6 +10,7 @@ import {
   BET_REASONS,
   COVARIANCE,
   houseEdge,
+  kellyFraction,
   recommendBet,
   TRUE_COUNTS,
   VARIANCE,
@@ -39,12 +41,8 @@ export function BetSizing() {
   }, [state.panel, trainer]);
   const bet = recommendBet(settings, bankroll, trueCount);
   const showAnswer = !practicing || Boolean(feedback);
-  const kellyLabel =
-    o.kelly === 1
-      ? 'Full Kelly'
-      : o.kelly === 0.5
-        ? 'Half Kelly'
-        : 'Quarter Kelly';
+  const fraction = kellyFraction(r, o);
+  const kellyLabel = (fraction * 100).toFixed(1) + '% Kelly';
 
   return (
     <>
@@ -155,7 +153,7 @@ export function BetSizing() {
               </ActionButton>
             </div>
             <span>
-              {kellyLabel} · {o.hands === 1 ? 'One hand' : 'Two equal hands'} ·{' '}
+              {kellyLabel} · {o.hands === 1 ? '1 hand' : '2 hands'} ·{' '}
               {money(o.increment)} increments
             </span>
           </div>
@@ -292,7 +290,7 @@ export function BetSizing() {
                   <div className="bet-math">
                     <p>
                       {money(bet.sizingBankroll)} ×{' '}
-                      {percent(Math.max(0, bet.edge))} × {o.kelly} ÷{' '}
+                      {percent(Math.max(0, bet.edge))} × {fraction.toFixed(4)} ÷{' '}
                       {(VARIANCE + (o.hands - 1) * COVARIANCE).toFixed(1)}
                     </p>
                     <p>
@@ -317,7 +315,7 @@ export function BetSizing() {
                   {bet.reason === 'below-minimum' && (
                     <p className="bet-explanation">
                       The calculated bet is below the smallest playable wager.
-                      Sitting out keeps you within the selected Kelly amount.
+                      Sitting out keeps you within the calculated Kelly amount.
                     </p>
                   )}
                   {bet.reason === 'unaffordable' && (
@@ -338,7 +336,7 @@ export function BetSizing() {
                       minimum, above the{' '}
                       {money(Math.round(bet.rawBet * 100) / 100)} Kelly
                       estimate. Select Sit out in Options to stay within the
-                      selected Kelly amount.
+                      calculated Kelly amount.
                     </p>
                   )}
                   {bet.reason === 'reserve-cap' && (
@@ -356,6 +354,12 @@ export function BetSizing() {
               )}
             </section>
           </div>
+          {!practicing && (
+            <details className="session-details">
+              <summary>Risk profile & session estimates</summary>
+              <SessionSummary settings={settings} />
+            </details>
+          )}
           <p className="bet-model-note">
             Kelly estimate · Starting house edge ≈{' '}
             {(houseEdge(r) * 100).toFixed(2)}%; each true count adds about 0.50

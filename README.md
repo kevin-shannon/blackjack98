@@ -123,7 +123,7 @@ Rules and Options dialogs keep edits pending until OK or Apply. OK saves and clo
 
 ## Bet Sizing
 
-Train → Bet Sizing builds an estimated Hi-Lo bet ramp from table rules, bankroll, Kelly fraction, chip increments, and one or two betting spots. Spread caps are optional and off by default. Bets round down to practical chips; click a true count for its calculation or use Practice to answer without seeing the ramp. Change the live bankroll to compare current-bankroll resizing with a fixed starting-bankroll ramp. Settings and accuracy are independent of the other modes. The [Bet Sizing reference](docs/bet-sizing.md) documents the teaching approximations, affordability reserve, and session behavior; this is not a simulator-calibrated optimal ramp.
+Train → Bet Sizing builds an estimated Hi-Lo bet ramp from table rules, bankroll, a saved risk profile from a single prize choice or manual Kelly setting, chip increments, and one or two betting spots. Session settings separately model penetration, length and a limit on the risk of running short of funds. Spread caps are optional and off by default. Bets round down to practical chips; click a true count for its calculation or use Practice to answer without seeing the ramp. Change the live bankroll to compare current-bankroll resizing with a fixed starting-bankroll ramp. Settings and accuracy are independent of the other modes. The [Bet Sizing reference](docs/bet-sizing.md) documents the teaching approximations, affordability reserve, and session behavior; this is not a simulator-calibrated optimal ramp.
 
 ## Basic Strategy
 

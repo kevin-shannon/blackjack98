@@ -1,4 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { SessionFields } from './SessionFields';
+import { RiskDialog } from './RiskDialog';
+import { personalRisk } from '../model/betting';
+import { useState, useSyncExternalStore } from 'react';
 import { useModeNavigation } from '../../../app/ModeNavigation';
 import { ModeMenu } from '../../../app/ModeMenu';
 import { Dialog } from '../../../shared/ui/Dialog';
@@ -10,65 +13,125 @@ export function BetDialogs() {
   const { betTrainer: trainer } = useModeNavigation();
   const state = useSyncExternalStore(trainer.subscribe, trainer.getSnapshot);
   const { panel, settings, draft } = state;
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [editingRisk, setEditingRisk] = useState(false);
   const selected = draft ?? settings;
   if (panel === 'menu') return <ModeMenu />;
   if (panel === 'setup' || panel === 'rules' || panel === 'options') {
     const setup = panel === 'setup';
+    const rules = setup ? step === 1 : panel === 'rules';
+    const risk = selected.options.risk;
+    const firstProfile = setup && step === 2 && !risk;
+    if (editingRisk || firstProfile)
+      return (
+        <RiskDialog
+          settings={selected}
+          onSave={(risk) => {
+            if (setup) trainer.saveSetupProfile(risk);
+            else trainer.updateOption('risk', risk);
+            setEditingRisk(false);
+          }}
+          onCancel={() => {
+            if (firstProfile) setStep(1);
+            setEditingRisk(false);
+          }}
+        />
+      );
+    const session = setup && step === 3;
+    const back =
+      step === 1 ? trainer.backToMenu : () => setStep(step === 3 ? 2 : 1);
     return (
       <Dialog
-        title={`Blackjack 98 — Bet Sizing ${setup ? 'Setup' : panel === 'rules' ? 'Rules' : 'Options'}`}
+        key={setup ? step : panel}
+        title={`Blackjack 98 — Bet Sizing ${setup ? 'Setup (' + step + ' of 3)' : panel === 'rules' ? 'Rules' : 'Options'}`}
         className={setup ? 'setup-modal' : 'settings-modal bet-settings-modal'}
-        onCancel={setup ? trainer.backToMenu : trainer.closePanel}
+        onCancel={setup ? back : trainer.closePanel}
       >
         <div className="setup-topline">
-          {setup && <div className="dialog-cap">TRAIN · BET SIZING</div>}
-          <h2>
-            {setup
-              ? 'BUILD YOUR BET RAMP'
-              : panel === 'rules'
+          <h2 id="bet-settings-heading">
+            {session
+              ? 'SESSION SETTINGS'
+              : rules
                 ? 'TABLE RULES'
                 : 'BANKROLL & BETS'}
           </h2>
-          <p>
-            {setup
-              ? 'See how your count, bankroll, and risk choice change the bet.'
-              : 'Apply changes to recalculate the ramp and restart practice accuracy.'}
-          </p>
+          {!setup && (
+            <p>
+              Apply changes to recalculate the ramp and restart practice
+              accuracy.
+            </p>
+          )}
+          {!rules && !session && risk && (
+            <p>
+              <button
+                type="button"
+                className="risk-link"
+                onClick={() => setEditingRisk(true)}
+              >
+                Edit risk profile (
+                {Number((100 * personalRisk(risk).preferred).toFixed(1))}%
+                Kelly)
+              </button>
+            </p>
+          )}
         </div>
         <div className={setup ? 'setup-scroll' : 'bet-settings-scroll'}>
-          {(setup || panel === 'rules') && (
-            <fieldset className="win-group">
-              <legend>Table rules</legend>
+          {!session && (
+            <fieldset
+              className="win-group"
+              aria-labelledby="bet-settings-heading"
+            >
               <div className="settings-form">
-                <BetRuleFields
-                  rules={selected.rules}
-                  onChange={trainer.updateRule}
-                />
+                {rules ? (
+                  <BetRuleFields
+                    rules={selected.rules}
+                    onChange={trainer.updateRule}
+                  />
+                ) : (
+                  <BetOptionFields
+                    options={selected.options}
+                    onChange={trainer.updateOption}
+                  />
+                )}
               </div>
             </fieldset>
           )}
-          {(setup || panel === 'options') && (
-            <fieldset className="win-group">
-              <legend>Bankroll & bets</legend>
-              <div className="settings-form">
-                <BetOptionFields
-                  options={selected.options}
+          {(session || panel === 'options') && (
+            <fieldset
+              className="win-group"
+              aria-labelledby={session ? 'bet-settings-heading' : undefined}
+            >
+              {!session && <legend>Session settings</legend>}
+              <div className="settings-form risk-form">
+                <SessionFields
+                  settings={selected}
                   onChange={trainer.updateOption}
                 />
               </div>
             </fieldset>
           )}
-          <p className="setting-hint">
-            Educational Kelly estimates, rounded down to playable chips. These
-            are not simulator-calibrated optimal bets or risk-of-ruin
-            predictions.
-          </p>
         </div>
         {setup ? (
           <div className="modal-actions setup-actions">
-            <ActionButton onClick={trainer.backToMenu}>BACK</ActionButton>
-            <ActionButton className="primary" onClick={trainer.start}>
-              START BET SIZING
+            <ActionButton onClick={back}>BACK</ActionButton>
+            <ActionButton
+              className="primary"
+              disabled={
+                (step === 2 && !selected.options.risk) ||
+                (session &&
+                  (!Number.isInteger(selected.options.rounds) ||
+                    selected.options.rounds < 1 ||
+                    selected.options.rounds > 10000))
+              }
+              onClick={() => {
+                if (step < 3) setStep(step === 1 ? 2 : 3);
+                else {
+                  setStep(1);
+                  trainer.start();
+                }
+              }}
+            >
+              {step < 3 ? 'NEXT' : 'START BET SIZING'}
             </ActionButton>
           </div>
         ) : (
@@ -115,14 +178,26 @@ export function BetDialogs() {
             deviations are assumed; there is no separate deviation bonus.
           </li>
           <li>
-            Full Kelly ≈ sizing bankroll × positive edge ÷ 1.3. Half Kelly uses
-            half that wager; quarter Kelly uses a quarter. These are fractions
-            of the calculated bet, not fractions of your entire bankroll.
+            Full Kelly ≈ sizing bankroll × positive edge ÷ 1.3. Your prize
+            choice estimates personal risk aversion γ. The survey starts the
+            slider at 1/γ capped at full Kelly, rounded to the nearest 5
+            percentage points. You can adjust this multiplier. The trainer
+            assumes you realize the full modeled edge at each count.
+          </li>
+          <li>
+            The session model samples Hi-Lo shoes at your penetration and
+            approximates results using the ramp, edge and variance. A stop
+            occurs when the remaining bankroll cannot cover the minimum and
+            reserve. If estimated risk exceeds the limit, the trainer tests
+            smaller bets. Simulation results are approximate, especially for
+            rare losses.
           </li>
           <li>
             With two equal hands, each wager uses 1.3 + 0.5 in the denominator
-            to account for the shared dealer. The comparison is per round; it
-            does not predict profit per hour or per shoe.
+            to account for the shared dealer. Round standard deviation equals
+            the per-hand bet times the square root of 1.3 for one hand or 3.6
+            for two. The comparison is per round; it does not predict profit per
+            hour or per shoe.
           </li>
           <li>
             Bets round down to the selected chip increment. One unit is your

@@ -55,14 +55,20 @@
 .strategy-wrong-action::before {
   content: '\00d7' / '';
 }
-.modal-actions.settings-actions {
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
+}
+.settings-actions {
   margin-top: 16px;
 }
-.settings-actions .action-btn {
-  flex: 0 1 76px;
-  min-width: 0;
+.modal-actions .action-btn {
+  flex: none;
+  min-width: 76px;
+  max-width: 100%;
+  padding-inline: 10px;
   height: 28px;
 }
 /* Retain generous tap targets on phones and other touch devices. */
@@ -71,7 +77,7 @@
   .action-btn.primary,
   .action-btn.safe,
   .action-btn.danger,
-  .settings-actions .action-btn,
+  .modal-actions .action-btn,
   .menu-utilities .action-btn {
     height: 44px;
   }

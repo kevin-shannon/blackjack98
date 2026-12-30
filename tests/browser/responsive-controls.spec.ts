@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 for (const mode of ['FREE PLAY', 'BASIC STRATEGY', 'DEVIATIONS']) {
   for (const width of [320, 375, 640, 1280]) {
-    test(`${mode}: uniform setup buttons, compact title bar, and one action row at ${width}px`, async ({
+    test(`${mode}: compact right-aligned setup buttons, compact title bar, and one action row at ${width}px`, async ({
       page,
     }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
@@ -16,7 +16,15 @@ for (const mode of ['FREE PLAY', 'BASIC STRATEGY', 'DEVIATIONS']) {
         (await setupButtons.all()).map((button) => button.boundingBox()),
       );
       expect(setupBoxes).toHaveLength(2);
-      expect(setupBoxes[0]!.height).toBe(width <= 760 ? 44 : 36);
+      const row = (await page.locator('.setup-actions').boundingBox())!;
+      const back = setupBoxes[0]!,
+        start = setupBoxes[1]!;
+      expect(back.width).toBe(76);
+      expect(start.y).toBe(back.y);
+      expect(start.x - back.x - back.width).toBe(6);
+      expect(start.x + start.width).toBeCloseTo(row.x + row.width);
+      expect(back.x).toBeGreaterThan(row.x);
+      expect(back.height).toBe(width <= 760 ? 44 : 28);
       expect(setupBoxes[1]!.height).toBe(setupBoxes[0]!.height);
       expect(
         await page

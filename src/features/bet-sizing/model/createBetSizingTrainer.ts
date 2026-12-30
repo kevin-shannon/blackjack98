@@ -1,6 +1,11 @@
 import type { Panel } from '../../blackjack/model/types';
 import { recommendBet } from './betting';
-import type { BettingOptions, BettingRules, BettingSettings } from './betting';
+import type {
+  BettingOptions,
+  BettingRules,
+  BettingSettings,
+  RiskProfile,
+} from './betting';
 import { betSettingsRepository, parseBetSettings } from './settings';
 
 interface BetSizingState {
@@ -109,6 +114,19 @@ export function createBetSizingTrainer(repository = betSettingsRepository) {
           ...state.draft,
           options: { ...state.draft.options, [key]: value },
         },
+      });
+    },
+    saveSetupProfile(risk: RiskProfile) {
+      if (state.panel !== 'setup' || !state.draft) return;
+      // Save the accepted profile without committing unfinished table settings.
+      const settings = {
+        ...state.settings,
+        options: { ...state.settings.options, risk },
+      };
+      repository.save(settings);
+      update({
+        settings,
+        draft: { ...state.draft, options: { ...state.draft.options, risk } },
       });
     },
     applySettings() {

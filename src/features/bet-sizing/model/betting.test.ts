@@ -1,13 +1,116 @@
 import { describe, expect, it } from 'vitest';
-import { houseEdge, recommendBet, ROUND_RESERVE, TRUE_COUNTS } from './betting';
+import {
+  kellyFraction,
+  inferGamma,
+  relativeGrowth,
+  personalRisk,
+  certaintyEquivalent,
+  riskEstimate,
+  houseEdge,
+  recommendBet,
+  ROUND_RESERVE,
+  TRUE_COUNTS,
+} from './betting';
 import { DEFAULT_BET_SETTINGS, parseBetSettings } from './settings';
 
-const settings = () => structuredClone(DEFAULT_BET_SETTINGS);
+const settings = () => {
+  const s = structuredClone(DEFAULT_BET_SETTINGS);
+  s.options.risk = { mode: 'manual', gamma: 2 };
+  return s;
+};
 
 describe('practical Kelly wagers', () => {
+  it('shows diminishing gains as fractional Kelly approaches full Kelly', () => {
+    expect([0, 0.5, 0.75, 1].map(relativeGrowth)).toEqual([0, 0.75, 0.9375, 1]);
+  });
+  it('persists a zero multiplier and keeps survey gamma independent of overrides', () => {
+    const s = parseBetSettings({
+      options: { risk: { mode: 'survey', guaranteed: 0.75, overrideGamma: 4 } },
+    });
+    expect(personalRisk(s.options.risk!).gamma).toBeCloseTo(2);
+    expect(personalRisk(s.options.risk!).preferred).toBe(0.25);
+    const zero = parseBetSettings({
+      options: {
+        risk: { mode: 'manual', multiplier: 0 },
+        negativeCounts: 'minimum',
+      },
+    });
+    expect(recommendBet(zero, 10000, 8).perHand).toBe(0);
+    expect(parseBetSettings(JSON.parse(JSON.stringify(zero)))).toEqual(zero);
+  });
+  it('inverts CRRA certainty equivalents including log utility', () => {
+    expect(inferGamma(0.75)).toBeCloseTo(2);
+    expect(inferGamma(Math.sqrt(0.75))).toBeCloseTo(1);
+    for (const gamma of [0, 0.5, 1.25, 3, 5, 10, 100])
+      expect(inferGamma(certaintyEquivalent(gamma))).toBeCloseTo(gamma);
+  });
+  it('keeps personal risk independent of session assumptions', () => {
+    const s = settings();
+    s.options.risk = { mode: 'survey', guaranteed: 0.75 };
+    const initial = riskEstimate(s.rules, s.options);
+    expect(initial.gamma).toBeCloseTo(2);
+    expect(initial.fraction).toBeCloseTo(0.5);
+    s.options.startingBankroll = 1000;
+    s.options.negativeCounts = 'minimum';
+    s.options.minBet = 100;
+    s.options.penetration = 90;
+    const changed = riskEstimate(s.rules, s.options);
+    expect(changed.gamma).toBe(initial.gamma);
+    expect(changed.status).toBe('over-limit');
+    expect(changed.fraction).toBe(0);
+    expect(kellyFraction(s.rules, s.options)).toBe(0);
+  });
+  it('moves prior survey answers into session fields without changing personal gamma', () => {
+    const s = parseBetSettings({
+      options: {
+        risk: {
+          mode: 'survey',
+          guaranteed: 0.75,
+          confidence: 0.6,
+          rounds: 200,
+          lossProbability: 0.02,
+        },
+      },
+    });
+    expect(s.options).toMatchObject({
+      risk: { mode: 'survey', guaranteed: 0.75 },
+      rounds: 200,
+      lossProbability: 0.02,
+    });
+    expect(riskEstimate(s.rules, s.options).gamma).toBeCloseTo(2);
+    expect(s.options).not.toHaveProperty('confidence');
+    expect(kellyFraction(s.rules, s.options)).toBeCloseTo(0.5);
+    expect(parseBetSettings(s)).toEqual(s);
+  });
+  it('uses only the first answer from a former two-question survey', () => {
+    const s = parseBetSettings({
+      options: { risk: { mode: 'survey', guaranteed: 0.75, second: 0.6 } },
+    });
+    expect(s.options.risk).toEqual({ mode: 'survey', guaranteed: 0.75 });
+    expect(riskEstimate(s.rules, s.options).gamma).toBeCloseTo(2);
+    expect(inferGamma(0.5)).toBe(Infinity);
+  });
+  it('ignores legacy confidence for manual sizing and respects the reserve', () => {
+    const s = parseBetSettings({
+      options: { ...settings().options, confidence: 0 },
+    });
+    expect(riskEstimate(s.rules, s.options)).toMatchObject({
+      gamma: 2,
+      preferred: 0.5,
+      fraction: 0.5,
+    });
+    s.options.startingBankroll = 300;
+    s.options.increment = 25;
+    s.options.hands = 2;
+    expect(riskEstimate(s.rules, s.options)).toMatchObject({
+      reserve: 425,
+      status: 'unaffordable',
+      fraction: 0,
+    });
+  });
   it('rounds down a fractional calculation into actual chips', () => {
     const s = settings();
-    s.options.kelly = 1;
+    s.options.risk = { mode: 'manual', gamma: 1 };
     const bet = recommendBet(s, 10000, 3);
     expect(bet.rawBet).toBeCloseTo(67.076923);
     expect(bet.perHand).toBe(65);
@@ -20,13 +123,13 @@ describe('practical Kelly wagers', () => {
     expect(recommendBet(s, 5000, 3).perHand).toBe(15);
     s.options.resize = 'starting';
     expect(recommendBet(s, 5000, 3).perHand).toBe(30);
-    s.options.kelly = 0.25;
+    s.options.risk = { mode: 'manual', gamma: 4 };
     expect(recommendBet(s, 5000, 3).perHand).toBe(15);
   });
 
   it('accounts for covariance on each of two hands, rather than doubling a single-hand wager', () => {
     const s = settings();
-    s.options.kelly = 1;
+    s.options.risk = { mode: 'manual', gamma: 1 };
     const one = recommendBet(s, 10000, 3);
     s.options.hands = 2;
     const two = recommendBet(s, 10000, 3);
@@ -91,7 +194,7 @@ describe('practical Kelly wagers', () => {
 
   it('plays a consistent minimum through small positive edges when play-through is selected', () => {
     const s = settings();
-    s.options.kelly = 1;
+    s.options.risk = { mode: 'manual', gamma: 1 };
     s.options.negativeCounts = 'minimum';
     const rows = TRUE_COUNTS.map((tc) => recommendBet(s, 1780, tc));
     expect(rows.find((row) => row.trueCount === 0)).toMatchObject({
@@ -159,7 +262,7 @@ describe('practical Kelly wagers', () => {
 
 it('lets bankroll and edge determine bets independently of the unit when the cap is off', () => {
   const s = settings();
-  s.options.kelly = 1;
+  s.options.risk = { mode: 'manual', gamma: 1 };
   s.options.minBet = 5;
   expect(recommendBet(s, 10000, 3)).toMatchObject({
     perHand: 65,
@@ -192,12 +295,13 @@ it('migrates the old mandatory spread to an optional cap without losing other se
   };
   delete old.options.limitSpread;
   old.options.minBet = 5;
+  delete old.options.risk;
   old.options.kelly = 1;
   const migrated = parseBetSettings(old);
   expect(migrated.options).toMatchObject({
     limitSpread: false,
     minBet: 5,
-    kelly: 1,
+    risk: { mode: 'manual', gamma: 1 },
     maxSpread: 12,
   });
   expect(recommendBet(migrated, 10000, 8).perHand).toBe(255);
@@ -240,6 +344,31 @@ it('validates saved settings including malformed numbers and enum values', () =>
     maxSpread: 100,
     hands: 1,
     increment: 5,
-    kelly: 0.5,
+    risk: null,
   });
+});
+
+it('migrates old dollar volatility settings and rejects invalid profiles', () => {
+  const migrated = parseBetSettings({ options: { riskTolerance: 148 } });
+  expect(recommendBet(migrated, 10000, 8).rawBet).toBeCloseTo(
+    148 / Math.sqrt(1.3),
+  );
+  expect(parseBetSettings(migrated)).toEqual(migrated);
+  expect(
+    parseBetSettings({ options: { risk: { mode: 'manual', gamma: 0 } } })
+      .options.risk,
+  ).toBeNull();
+  expect(
+    parseBetSettings({
+      options: {
+        risk: {
+          mode: 'survey',
+          guaranteed: 0.75,
+          confidence: 1,
+          lossProbability: 0.1,
+          rounds: 0,
+        },
+      },
+    }).options.risk,
+  ).toBeNull();
 });

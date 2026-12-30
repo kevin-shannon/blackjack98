@@ -29,31 +29,23 @@ export function BetRuleFields({
       <Checkbox
         label="Dealer hits soft 17 (H17)"
         checked={r.hitSoft17}
-        description="Otherwise the dealer stands on soft 17."
         onChange={(v) => onChange('hitSoft17', v)}
       />
       <Checkbox
         label="Double after split (DAS)"
         checked={r.doubleAfterSplit}
-        description="Double a two-card split hand."
         onChange={(v) => onChange('doubleAfterSplit', v)}
       />
       <Checkbox
         label="Resplit Aces (RSA)"
         checked={r.resplitAces}
-        description="Split Aces again; one card per split Ace."
         onChange={(v) => onChange('resplitAces', v)}
       />
       <Checkbox
         label="Late surrender"
         checked={r.surrender}
-        description="Surrender after the dealer checks for blackjack."
         onChange={(v) => onChange('surrender', v)}
       />
-      <p className="setting-hint">
-        Dealer peek, double any first two cards, and up to four split hands.
-        Rules adjust the estimated starting house edge.
-      </p>
     </>
   );
 }
@@ -77,23 +69,8 @@ export function BetOptionFields({
         max={10000000}
         onChange={(v) => onChange('startingBankroll', v)}
       />
-      <Choice
-        label="Kelly fraction"
-        value={String(o.kelly)}
-        options={['0.25', '0.5', '1']}
-        getLabel={(v) =>
-          v === '1'
-            ? 'Full Kelly'
-            : v === '0.5'
-              ? 'Half Kelly'
-              : 'Quarter Kelly'
-        }
-        onChange={(v) =>
-          onChange('kelly', Number(v) as BettingOptions['kelly'])
-        }
-      />
       <NumberField
-        label="Table minimum / unit"
+        label="Table minimum"
         value={o.minBet}
         min={5}
         max={10000}
@@ -102,7 +79,7 @@ export function BetOptionFields({
       <Checkbox
         label="Limit bet spread"
         checked={o.limitSpread}
-        description="Optional cap on the wager as a multiple of the table minimum. Kelly sizing works without it."
+        description="Optional cap on the wager as a multiple of the table minimum."
         onChange={(v) => onChange('limitSpread', v)}
       />
       {o.limitSpread && (
@@ -127,7 +104,7 @@ export function BetOptionFields({
         label="Hands per round"
         value={String(o.hands)}
         options={['1', '2']}
-        getLabel={(v) => (v === '1' ? 'One hand' : 'Two equal hands')}
+        getLabel={(v) => (v === '1' ? '1 hand' : '2 hands')}
         onChange={(v) =>
           onChange('hands', Number(v) as BettingOptions['hands'])
         }
@@ -152,15 +129,6 @@ export function BetOptionFields({
         }
         onChange={(v) => onChange('negativeCounts', v)}
       />
-      <p className="setting-hint">
-        Playing the table minimum applies at both unfavorable counts and small
-        positive edges. It can exceed the selected Kelly amount.
-      </p>
-      <p className="setting-hint">
-        The unit expresses the bet in table-minimum multiples. It does not limit
-        the Kelly wager unless you enable a spread cap. Larger chip increments
-        may make the smallest playable bet higher than the table minimum.
-      </p>
     </>
   );
 }

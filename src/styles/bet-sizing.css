@@ -344,3 +344,161 @@
     width: 160px;
   }
 }
+
+.risk-form {
+  display: grid;
+  gap: 10px;
+}
+.risk-link {
+  display: inline;
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: navy;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.survey-score strong,
+.survey-score small {
+  display: block;
+}
+.survey-score strong {
+  font-size: 16px;
+}
+.survey-score small {
+  color: #222;
+}
+
+.risk-form {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.risk-form p {
+  margin: 0;
+}
+.risk-form small {
+  font-size: 12px;
+}
+.risk-form .bet-setting-row {
+  flex-wrap: wrap;
+}
+.risk-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  background: white;
+  font-size: 12px;
+}
+.risk-table :is(th, td) {
+  border: 1px solid #808080;
+  padding: 3px;
+}
+.risk-table th {
+  background: #ddd;
+}
+.risk-table .chosen {
+  background: navy;
+  color: white;
+}
+.risk-table button {
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+  width: 100%;
+  min-height: 26px;
+}
+
+.risk-games {
+  table-layout: fixed;
+  font-size: 13px;
+}
+.risk-games :is(th, td) {
+  padding: 8px;
+}
+.risk-games strong {
+  color: navy;
+}
+
+.session-duration {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.session-duration .bet-setting-row {
+  flex: 1 1 260px;
+}
+.session-duration output {
+  color: navy;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  min-width: 110px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.session-limit {
+  border-top: 1px solid #808080;
+  box-shadow: inset 0 1px white;
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.session-limit label {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.session-summary {
+  display: grid;
+  gap: 6px;
+  line-height: 1.45;
+}
+.session-details {
+  padding: 10px 14px;
+  font-size: 12px;
+  background: #c0c0c0;
+  color: #111;
+}
+.session-details summary {
+  cursor: pointer;
+  color: navy;
+  font-weight: bold;
+}
+
+.survey-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: navy;
+}
+.survey-score .action-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.kelly-growth {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.kelly-growth > div {
+  display: grid;
+  gap: 3px;
+}
+.kelly-growth strong {
+  color: navy;
+  font-size: 15px;
+}
+.kelly-growth svg {
+  width: 100%;
+  max-width: 460px;
+  justify-self: center;
+  background: white;
+  border: 2px solid;
+  border-color: #777 white white #777;
+  font-size: 12px;
+}
